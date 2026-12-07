@@ -1,7 +1,8 @@
 import random
 from minitorch.core.value import Value
+from minitorch.nn.module import Module
 
-class Neuron:
+class Neuron(Module):
     def __init__(self, num_inputs):
         self.bias = Value(0)
         self.weights = [Value(random.uniform(-1, 1)) for i in range(num_inputs)]
@@ -12,7 +13,4 @@ class Neuron:
             output += w * x
         output += self.bias
         return output.tanh()
-        
-    def parameters(self):
-        return self.weights + [self.bias]
-        
+

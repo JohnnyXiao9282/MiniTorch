@@ -26,3 +26,5 @@ env/
 # Data (MNIST downloads)
 data/*.gz
 data/*.idx*
+
+*.new

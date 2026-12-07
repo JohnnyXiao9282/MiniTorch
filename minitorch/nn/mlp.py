@@ -1,7 +1,8 @@
 from minitorch.nn.layer import Layer
+from minitorch.nn.module import Module
 
 
-class MLP:
+class MLP(Module):
     def __init__(self, num_inputs, layer_sizes):
         sizes = [num_inputs] + layer_sizes
         self.layers = [Layer(sizes[i], sizes[i + 1]) for i in range(len(layer_sizes))]
@@ -10,9 +11,3 @@ class MLP:
         for layer in self.layers:
             data = layer(data)
         return data
-
-    def parameters(self):
-        params = []
-        for layer in self.layers:
-            params += layer.parameters()
-        return params
