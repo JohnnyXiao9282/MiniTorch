@@ -100,3 +100,20 @@ def test_tanh_backward():
     a = Tensor([0.0, 1.0])
     a.tanh().sum().backward()
     assert np.allclose(a.grad, [1.0, 1 - np.tanh(1.0) ** 2])
+
+
+def test_add_broadcast_bias_backward():
+    a = Tensor(np.ones((4, 3)))
+    bias = Tensor(np.zeros(3))
+    (a + bias).sum().backward()
+    assert a.grad.shape == (4, 3)
+    assert bias.grad.shape == (3,)
+    assert np.allclose(bias.grad, [4.0, 4.0, 4.0])
+
+
+def test_mul_broadcast_backward():
+    a = Tensor([[1.0, 2.0], [3.0, 4.0]])
+    scale = Tensor([2.0, 3.0])
+    (a * scale).sum().backward()
+    assert np.allclose(a.grad, [[2.0, 3.0], [2.0, 3.0]])
+    assert np.allclose(scale.grad, [4.0, 6.0])

@@ -25,13 +25,21 @@ class Tensor:
     def tanh(self):
         return Tensor(np.tanh(self.data), (self,), "tanh")
 
+    def reduce_grad(self, grad):
+        while grad.ndim > self.data.ndim:
+            grad = grad.sum(axis=0)
+        for axis, size in enumerate(self.data.shape):
+            if size == 1:
+                grad = grad.sum(axis=axis, keepdims=True)
+        return grad
+
     def _backward(self):
         if self._op == "+":
-            self.inputs[0].grad += self.grad
-            self.inputs[1].grad += self.grad
+            self.inputs[0].grad += self.inputs[0].reduce_grad(self.grad)
+            self.inputs[1].grad += self.inputs[1].reduce_grad(self.grad)
         elif self._op == "*":
-            self.inputs[0].grad += self.inputs[1].data * self.grad
-            self.inputs[1].grad += self.inputs[0].data * self.grad
+            self.inputs[0].grad += self.inputs[0].reduce_grad(self.inputs[1].data * self.grad)
+            self.inputs[1].grad += self.inputs[1].reduce_grad(self.inputs[0].data * self.grad)
         elif self._op == "sum":
             self.inputs[0].grad += self.grad
         elif self._op == "matmul":

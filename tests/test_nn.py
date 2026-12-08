@@ -91,3 +91,32 @@ def test_training_reduces_loss():
             first = loss.data
         last = loss.data
     assert last < first
+
+
+def test_linear_parameters_include_tensors():
+    from minitorch.nn.linear import Linear
+    layer = Linear(3, 2)
+    assert len(layer.parameters()) == 2
+
+
+def test_linear_forward_and_backward_shapes():
+    import numpy as np
+    from minitorch.core.tensor import Tensor
+    from minitorch.nn.linear import Linear
+    layer = Linear(3, 2)
+    out = layer(Tensor(np.ones((4, 3))))
+    assert out.data.shape == (4, 2)
+    out.sum().backward()
+    assert layer.weights.grad.shape == (3, 2)
+    assert layer.bias.grad.shape == (2,)
+
+
+def test_module_reset_zeroes_tensor_grads():
+    import numpy as np
+    from minitorch.core.tensor import Tensor
+    from minitorch.nn.linear import Linear
+    layer = Linear(3, 2)
+    layer(Tensor(np.ones((4, 3)))).sum().backward()
+    layer.reset()
+    assert np.all(layer.weights.grad == 0.0)
+    assert np.all(layer.bias.grad == 0.0)
