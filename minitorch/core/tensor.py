@@ -1,0 +1,50 @@
+import numpy as np
+
+class Tensor:
+    def __init__(self, data, _children=(), _op=""):
+        self.data = np.array(data, dtype=float)
+        self.grad = np.zeros_like(self.data)
+        self.inputs = _children
+        self._op = _op
+
+    def __add__(self, other):
+        return Tensor(self.data + other.data, (self, other), "+")
+
+    def __mul__(self, other):
+        return Tensor(self.data * other.data, (self, other), "*")
+
+    def sum(self):
+        return Tensor(self.data.sum(), (self,), "sum")
+
+    def matmul(self, other):
+        return Tensor(self.data @ other.data, (self, other), "matmul")
+
+    def _backward(self):
+        if self._op == "+":
+            self.inputs[0].grad += self.grad
+            self.inputs[1].grad += self.grad
+        elif self._op == "*":
+            self.inputs[0].grad += self.inputs[1].data * self.grad
+            self.inputs[1].grad += self.inputs[0].data * self.grad
+        elif self._op == "sum":
+            self.inputs[0].grad += self.grad
+        elif self._op == "matmul":
+            self.inputs[0].grad += self.grad @ self.inputs[1].data.T
+            self.inputs[1].grad += self.inputs[0].data.T @ self.grad
+
+    def collect_nodes(self, visited, nodes):
+        if self not in visited:
+            visited.add(self)
+            for child in self.inputs:
+                child.collect_nodes(visited, nodes)
+            nodes.append(self)
+
+    def backward(self):
+        nodes = []
+        visited = set()
+        
+        self.collect_nodes(visited, nodes)
+        self.grad = np.ones_like(self.data)
+        
+        for node in reversed(nodes):
+            node._backward()
