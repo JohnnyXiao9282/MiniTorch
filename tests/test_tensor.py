@@ -78,3 +78,25 @@ def test_matmul_backward_values():
     a.matmul(b).sum().backward()
     assert np.allclose(a.grad, [[11.0, 15.0], [11.0, 15.0]])
     assert np.allclose(b.grad, [[4.0, 4.0], [6.0, 6.0]])
+
+
+def test_relu_forward():
+    result = Tensor([-1.0, 0.0, 2.0]).relu()
+    assert np.allclose(result.data, [0.0, 0.0, 2.0])
+
+
+def test_relu_backward():
+    a = Tensor([-1.0, 0.0, 2.0])
+    a.relu().sum().backward()
+    assert np.allclose(a.grad, [0.0, 0.0, 1.0])
+
+
+def test_tanh_forward():
+    result = Tensor([0.0, 1.0]).tanh()
+    assert np.allclose(result.data, [0.0, np.tanh(1.0)])
+
+
+def test_tanh_backward():
+    a = Tensor([0.0, 1.0])
+    a.tanh().sum().backward()
+    assert np.allclose(a.grad, [1.0, 1 - np.tanh(1.0) ** 2])

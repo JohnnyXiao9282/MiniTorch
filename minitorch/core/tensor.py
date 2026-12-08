@@ -19,6 +19,12 @@ class Tensor:
     def matmul(self, other):
         return Tensor(self.data @ other.data, (self, other), "matmul")
 
+    def relu(self):
+        return Tensor(np.maximum(0.0, self.data), (self,), "relu")
+
+    def tanh(self):
+        return Tensor(np.tanh(self.data), (self,), "tanh")
+
     def _backward(self):
         if self._op == "+":
             self.inputs[0].grad += self.grad
@@ -31,6 +37,10 @@ class Tensor:
         elif self._op == "matmul":
             self.inputs[0].grad += self.grad @ self.inputs[1].data.T
             self.inputs[1].grad += self.inputs[0].data.T @ self.grad
+        elif self._op == "relu":
+            self.inputs[0].grad += (self.data > 0) * self.grad
+        elif self._op == "tanh":
+            self.inputs[0].grad += (1 - self.data ** 2) * self.grad
 
     def collect_nodes(self, visited, nodes):
         if self not in visited:
