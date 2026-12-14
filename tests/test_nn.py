@@ -138,3 +138,22 @@ def test_tensor_mse_loss_gradient():
     targets = Tensor([1.0, 1.0])
     tensor_mse_loss(predictions, targets).backward()
     assert np.allclose(predictions.grad, [2.0, 0.0])
+
+
+def test_sgd_reset_tensor_grad():
+    import numpy as np
+    from minitorch.core.tensor import Tensor
+    parameter = Tensor([1.0, 2.0])
+    parameter.grad = np.array([3.0, 4.0])
+    SGD([parameter], 0.1).reset()
+    assert parameter.grad.shape == (2,)
+    assert np.all(parameter.grad == 0.0)
+
+
+def test_sgd_step_tensor():
+    import numpy as np
+    from minitorch.core.tensor import Tensor
+    parameter = Tensor([1.0, 2.0])
+    parameter.grad = np.array([2.0, 4.0])
+    SGD([parameter], 0.1).step()
+    assert np.allclose(parameter.data, [0.8, 1.6])
