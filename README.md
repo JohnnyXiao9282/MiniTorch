@@ -8,7 +8,7 @@ Training a neural network means repeating one loop:
 
 1. **Forward:** compute a prediction and a loss.
 2. **Backward:** compute the gradient of the loss with respect to every parameter.
-3. **Update:** move each parameter against its gradient.
+3. **Update:** move each parameter against its gradient. MiniTorch currently uses **stochastic gradient descent (SGD)**: `parameter -= learning_rate * gradient`, applied to one mini-batch at a time.
 
 The hard part is step 2. MiniTorch implements it with **automatic differentiation**: every value remembers which values it was computed from, and the chain rule is applied backward through that graph.
 
@@ -28,7 +28,7 @@ MiniTorch
 ├── Core          Value (scalar), Tensor, math operations
 ├── Autograd      Computational graph, topological sort, backpropagation
 ├── Neural Network  Module, layers, activation functions, loss functions
-├── Optimizer     SGD, Adam
+├── Optimizer     SGD (current), Adam (planned)
 ├── Data          Dataset, DataLoader
 ├── Tests
 └── Examples
