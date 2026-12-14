@@ -160,3 +160,24 @@ def test_log_backward():
     a = Tensor([1.0, 2.0])
     a.log().sum().backward()
     assert np.allclose(a.grad, [1.0, 0.5])
+
+
+def test_sum_rows_forward():
+    result = Tensor([[1.0, 2.0], [3.0, 4.0]]).sum_rows()
+    assert np.allclose(result.data, [[3.0], [7.0]])
+
+
+def test_sum_rows_backward():
+    a = Tensor([[1.0, 2.0], [3.0, 4.0]])
+    a.sum_rows().sum().backward()
+    assert np.allclose(a.grad, [[1.0, 1.0], [1.0, 1.0]])
+
+
+def test_reciprocal_forward():
+    assert np.allclose(Tensor([2.0, 4.0]).reciprocal().data, [0.5, 0.25])
+
+
+def test_reciprocal_backward():
+    a = Tensor([2.0, 4.0])
+    a.reciprocal().sum().backward()
+    assert np.allclose(a.grad, [-0.25, -0.0625])

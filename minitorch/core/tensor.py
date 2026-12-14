@@ -37,6 +37,12 @@ class Tensor:
     def log(self):
         return Tensor(np.log(self.data), (self,), "log")
 
+    def sum_rows(self):
+        return Tensor(self.data.sum(axis=1, keepdims=True), (self,), "sum_rows")
+
+    def reciprocal(self):
+        return Tensor(1.0 / self.data, (self,), "reciprocal")
+
     def reduce_grad(self, grad):
         while grad.ndim > self.data.ndim:
             grad = grad.sum(axis=0)
@@ -67,6 +73,10 @@ class Tensor:
             self.inputs[0].grad += self.data * self.grad
         elif self._op == "log":
             self.inputs[0].grad += self.grad / self.inputs[0].data
+        elif self._op == "sum_rows":
+            self.inputs[0].grad += self.grad
+        elif self._op == "reciprocal":
+            self.inputs[0].grad += -(self.data ** 2) * self.grad
 
     def collect_nodes(self, visited, nodes):
         if self not in visited:
