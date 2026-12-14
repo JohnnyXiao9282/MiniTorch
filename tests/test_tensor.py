@@ -140,3 +140,23 @@ def test_sub_backward():
     (a - b).sum().backward()
     assert np.allclose(a.grad, [1.0, 1.0])
     assert np.allclose(b.grad, [-1.0, -1.0])
+
+
+def test_exp_forward():
+    assert np.allclose(Tensor([0.0, 1.0]).exp().data, [1.0, np.e])
+
+
+def test_exp_backward():
+    a = Tensor([0.0, 1.0])
+    a.exp().sum().backward()
+    assert np.allclose(a.grad, [1.0, np.e])
+
+
+def test_log_forward():
+    assert np.allclose(Tensor([1.0, np.e]).log().data, [0.0, 1.0])
+
+
+def test_log_backward():
+    a = Tensor([1.0, 2.0])
+    a.log().sum().backward()
+    assert np.allclose(a.grad, [1.0, 0.5])

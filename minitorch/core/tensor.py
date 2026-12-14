@@ -31,6 +31,12 @@ class Tensor:
     def __sub__(self, other):
         return self + (-other)
 
+    def exp(self):
+        return Tensor(np.exp(self.data), (self,), "exp")
+
+    def log(self):
+        return Tensor(np.log(self.data), (self,), "log")
+
     def reduce_grad(self, grad):
         while grad.ndim > self.data.ndim:
             grad = grad.sum(axis=0)
@@ -57,6 +63,10 @@ class Tensor:
             self.inputs[0].grad += (1 - self.data ** 2) * self.grad
         elif self._op == "neg":
             self.inputs[0].grad += -self.grad
+        elif self._op == "exp":
+            self.inputs[0].grad += self.data * self.grad
+        elif self._op == "log":
+            self.inputs[0].grad += self.grad / self.inputs[0].data
 
     def collect_nodes(self, visited, nodes):
         if self not in visited:
