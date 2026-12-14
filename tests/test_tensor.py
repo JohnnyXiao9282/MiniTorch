@@ -117,3 +117,26 @@ def test_mul_broadcast_backward():
     (a * scale).sum().backward()
     assert np.allclose(a.grad, [[2.0, 3.0], [2.0, 3.0]])
     assert np.allclose(scale.grad, [4.0, 6.0])
+
+
+def test_neg_forward():
+    assert np.allclose((-Tensor([1.0, -2.0])).data, [-1.0, 2.0])
+
+
+def test_neg_backward():
+    a = Tensor([1.0, -2.0])
+    (-a).sum().backward()
+    assert np.allclose(a.grad, [-1.0, -1.0])
+
+
+def test_sub_forward():
+    result = Tensor([5.0, 7.0]) - Tensor([1.0, 2.0])
+    assert np.allclose(result.data, [4.0, 5.0])
+
+
+def test_sub_backward():
+    a = Tensor([5.0, 7.0])
+    b = Tensor([1.0, 2.0])
+    (a - b).sum().backward()
+    assert np.allclose(a.grad, [1.0, 1.0])
+    assert np.allclose(b.grad, [-1.0, -1.0])

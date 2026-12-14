@@ -25,6 +25,12 @@ class Tensor:
     def tanh(self):
         return Tensor(np.tanh(self.data), (self,), "tanh")
 
+    def __neg__(self):
+        return Tensor(-self.data, (self,), "neg")
+
+    def __sub__(self, other):
+        return self + (-other)
+
     def reduce_grad(self, grad):
         while grad.ndim > self.data.ndim:
             grad = grad.sum(axis=0)
@@ -49,6 +55,8 @@ class Tensor:
             self.inputs[0].grad += (self.data > 0) * self.grad
         elif self._op == "tanh":
             self.inputs[0].grad += (1 - self.data ** 2) * self.grad
+        elif self._op == "neg":
+            self.inputs[0].grad += -self.grad
 
     def collect_nodes(self, visited, nodes):
         if self not in visited:

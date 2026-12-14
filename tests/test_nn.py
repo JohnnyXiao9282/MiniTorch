@@ -120,3 +120,21 @@ def test_module_reset_zeroes_tensor_grads():
     layer.reset()
     assert np.all(layer.weights.grad == 0.0)
     assert np.all(layer.bias.grad == 0.0)
+
+
+def test_tensor_mse_loss_value():
+    from minitorch.core.tensor import Tensor
+    from minitorch.nn.loss import tensor_mse_loss
+    predictions = Tensor([0.9, -0.2])
+    targets = Tensor([1.0, 0.0])
+    assert abs(tensor_mse_loss(predictions, targets).data - 0.025) < 1e-9
+
+
+def test_tensor_mse_loss_gradient():
+    import numpy as np
+    from minitorch.core.tensor import Tensor
+    from minitorch.nn.loss import tensor_mse_loss
+    predictions = Tensor([3.0, 1.0])
+    targets = Tensor([1.0, 1.0])
+    tensor_mse_loss(predictions, targets).backward()
+    assert np.allclose(predictions.grad, [2.0, 0.0])
